@@ -71,6 +71,9 @@ const rawEnableAdminUI = process.env.ENABLE_ADMIN_UI;
 // Enable Admin UI if ENABLE_ADMIN_UI is 'true' (case-insensitive), '1', or 'yes' (case-insensitive).
 // Defaults to false if not set, empty, or any other value.
 const enableAdminUI = typeof rawEnableAdminUI === 'string' && (rawEnableAdminUI.toLowerCase() === 'true' || rawEnableAdminUI === '1' || rawEnableAdminUI.toLowerCase() === 'yes');
+// Separately control terminal exposure inside Admin UI.
+const rawEnableAdminTerminal = process.env.ENABLE_ADMIN_TERMINAL;
+const enableAdminTerminal = typeof rawEnableAdminTerminal === 'string' && (rawEnableAdminTerminal.toLowerCase() === 'true' || rawEnableAdminTerminal === '1' || rawEnableAdminTerminal.toLowerCase() === 'yes');
 
 async function getSessionSecret(): Promise<string> {
     if (SESSION_SECRET_ENV && SESSION_SECRET_ENV !== 'unsafe-default-secret' && SESSION_SECRET_ENV.trim() !== '') {
@@ -283,7 +286,8 @@ if (enableAdminUI) {
             const config = await loadConfig();
             res.json({
                 toolsFolder: process.env.TOOLS_FOLDER || "",
-                serverToolnameSeparator: config.serverToolnameSeparator // Expose the separator
+                serverToolnameSeparator: config.serverToolnameSeparator, // Expose the separator
+                enableAdminTerminal: enableAdminTerminal
             });
         } catch (error: any) {
             logger.error("Error fetching environment info for admin UI:", error);
@@ -511,8 +515,13 @@ if (enableAdminUI) {
         });
     });
 
-    // Mount the terminal router under /admin/terminal, protected by authentication
-    app.use('/admin/terminal', isAuthenticated, terminalRouter);
+    if (enableAdminTerminal) {
+        logger.log("Admin terminal is ENABLED.");
+        // Mount the terminal router under /admin/terminal, protected by authentication
+        app.use('/admin/terminal', isAuthenticated, terminalRouter);
+    } else {
+        logger.log("Admin terminal is DISABLED. Set ENABLE_ADMIN_TERMINAL=true to enable.");
+    }
 
 
     // Static file serving for admin UI should also be inside the if block

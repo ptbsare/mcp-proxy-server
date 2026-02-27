@@ -155,6 +155,11 @@ Example `config/tool_config.json`:
     ```bash
     export ENABLE_ADMIN_UI=true
     ```
+-   **`ENABLE_ADMIN_TERMINAL`**: (Optional, recommended) Set to `true` to enable `/admin/terminal` routes in the Admin UI. Default: `false`.
+    - Keep this disabled unless you explicitly need web terminal access.
+    ```bash
+    export ENABLE_ADMIN_TERMINAL=false
+    ```
 -   **`ADMIN_USERNAME`**: (Required if Admin UI enabled) Username for Admin UI login. Default: `admin`.
 -   **`ADMIN_PASSWORD`**: (Required if Admin UI enabled) Password for Admin UI login. Default: `password` (**Change this!**).
     ```bash
