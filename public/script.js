@@ -5,6 +5,7 @@ var discoveredTools = [];
 var toolDataLoaded = false;
 var adminEventSource = null; // This is the local variable for the current EventSource instance
 var effectiveToolsFolder = 'tools'; // Default value if not fetched or empty
+var enableAdminTerminal = false;
 window.effectiveToolsFolder = effectiveToolsFolder; // Expose globally
 window.adminEventSource = null; // Expose adminEventSource globally from the start and keep it as a data property
 window.isServerConfigDirty = false; // Initialize and expose globally
@@ -152,6 +153,17 @@ window.connectAdminSSE = connectAdminSSE;
 window.appendToInstallOutput = appendToInstallOutput;
 window.getInstallOutputElement = getInstallOutputElement;
 
+function applyTerminalNavState() {
+    if (!navTerminalButton) return;
+    if (enableAdminTerminal) {
+        navTerminalButton.disabled = false;
+        navTerminalButton.title = '';
+    } else {
+        navTerminalButton.disabled = true;
+        navTerminalButton.title = 'Terminal is disabled (set ENABLE_ADMIN_TERMINAL=true).';
+    }
+}
+
 const showSection = (sectionId) => {
     document.querySelectorAll('.admin-section').forEach(section => {
         section.style.display = 'none';
@@ -200,15 +212,19 @@ const handleLoginSuccess = async () => {
         if (envResponse.ok) {
             const envData = await envResponse.json();
             window.effectiveToolsFolder = (envData.toolsFolder && envData.toolsFolder.trim() !== '') ? envData.toolsFolder.trim() : 'tools';
+            enableAdminTerminal = envData.enableAdminTerminal === true;
             console.log("Effective TOOLS_FOLDER set to:", window.effectiveToolsFolder);
         } else {
             console.warn("Failed to fetch environment info, defaulting effectiveToolsFolder to 'tools'.");
             window.effectiveToolsFolder = 'tools';
+            enableAdminTerminal = false;
         }
     } catch (err) {
         console.error("Error fetching environment info (TOOLS_FOLDER):", err);
         window.effectiveToolsFolder = 'tools'; 
+        enableAdminTerminal = false;
     }
+    applyTerminalNavState();
 
     showSection('servers-section');
     if (typeof loadServerConfig === 'function') {
@@ -238,6 +254,8 @@ const handleLogoutSuccess = () => {
     const serverList = document.getElementById('server-list'); if (serverList) serverList.innerHTML = '';
     const toolList = document.getElementById('tool-list'); if (toolList) toolList.innerHTML = '';
     currentServerConfig = {}; currentToolConfig = { tools: {} }; discoveredTools = []; toolDataLoaded = false;
+    enableAdminTerminal = false;
+    applyTerminalNavState();
     loginError.textContent = '';
     if (adminEventSource) { 
         adminEventSource.close(); 
@@ -338,7 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (typeof loadToolData !== 'function') console.error("loadToolData not found.");
         });
     }
-    if (navTerminalButton) navTerminalButton.addEventListener('click', () => window.location.href = 'terminal.html');
+    if (navTerminalButton) navTerminalButton.addEventListener('click', () => {
+        if (!enableAdminTerminal) return;
+        window.location.href = 'terminal.html';
+    });
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
             try {

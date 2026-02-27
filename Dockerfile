@@ -122,6 +122,8 @@ ENV PORT=3663
 # ENV MCP_PROXY_SSE_ALLOWED_KEYS=""
 # Optional: Enable Admin Web UI (set to "true" to enable)
 ENV ENABLE_ADMIN_UI=false
+# Optional: Enable Admin terminal routes (/admin/terminal). Keep disabled unless needed.
+ENV ENABLE_ADMIN_TERMINAL=false
 
 # Optional: Admin UI Credentials (required if ENABLE_ADMIN_UI=true)
 # It's recommended to set these via `docker run -e` instead of hardcoding here
